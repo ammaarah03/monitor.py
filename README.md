@@ -20,6 +20,7 @@ from email.message import EmailMessage
 from pathlib import Path
 
 URL = "https://enter.twooceansmarathon.org.za/two-oceans-2027/substitutions"
+MY_EMAIL = "ammaarah03@gmail.com"
 STATE_FILE = Path(__file__).with_name("state.json")
 INTERVAL = 180  # seconds between checks in --loop mode
 # Which races to watch: "Half", "Ultra" or "Half,Ultra"
@@ -27,11 +28,11 @@ RACES = [r.strip().title() for r in (os.getenv("RACES") or "Half,Ultra").split("
 
 
 def send_email(subject, body):
-    sender = os.environ["SMTP_USER"]
+    sender = os.getenv("SMTP_USER") or MY_EMAIL
     msg = EmailMessage()
     msg["Subject"] = subject
     msg["From"] = sender
-    msg["To"] = os.getenv("EMAIL_TO") or sender
+    msg["To"] = os.getenv("EMAIL_TO") or MY_EMAIL
     msg.set_content(body)
     with smtplib.SMTP_SSL(os.getenv("SMTP_HOST") or "smtp.gmail.com", 465, timeout=30) as smtp:
         smtp.login(sender, os.environ["SMTP_PASSWORD"])
@@ -102,4 +103,5 @@ if __name__ == "__main__":
                 print(f"Email failed: {error}")
             time.sleep(INTERVAL + random.randint(0, 30))
     else:
+        sys.exit(0 if check() else 1)
         sys.exit(0 if check() else 1)
